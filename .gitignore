@@ -1,0 +1,5 @@
+tests/
+build/
+*.o
+*.d
+*.a
