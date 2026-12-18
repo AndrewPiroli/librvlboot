@@ -25,6 +25,4 @@ MPL-2.0. See `LICENSE`.
 
 1) I have not tested anything related to uninstalling BootMii
 
-2) The official HackMii installer does not agree completely with us and will display an error instead of offering an uninstall.
-
-3) All documentation is in my head.
+2) All documentation is in my head.
