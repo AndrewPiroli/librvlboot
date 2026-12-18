@@ -461,6 +461,8 @@ bool Boot2ComposeFreshStub(const u8 *stub, size_t stub_size,
 #define BOOT2_TMD_CONTENT_SIZE_OFFSET 0x1ecu
 #define BOOT2_TMD_CONTENT_HASH_OFFSET 0x1f4u
 #define BOOT2_TMD_FAKESIGN_SCRATCH_OFFSET 0x1c6u
+#define BOOT2_TMD_BOOTMII_MARKER_OFFSET 0x1b1u
+#define BOOT2_TMD_BOOTMII_MARKER_SIZE 6u
 #define BOOT2_TITLE_ID UINT64_C(0x0000000100000001)
 
 static const u8 Boot2CommonKey[16] = {
@@ -686,7 +688,9 @@ static bool Boot2VerifyDonorFields(const struct Boot2Package *donor,
                     index < BOOT2_TMD_CONTENT_SIZE_OFFSET + 8;
         bool hash = index >= BOOT2_TMD_CONTENT_HASH_OFFSET &&
                     index < BOOT2_TMD_CONTENT_HASH_OFFSET + BOOT2_SHA1_SIZE;
-        if (!(signature || scratch || size || hash) &&
+        bool marker = index >= BOOT2_TMD_BOOTMII_MARKER_OFFSET &&
+                      index < BOOT2_TMD_BOOTMII_MARKER_OFFSET + BOOT2_TMD_BOOTMII_MARKER_SIZE;
+        if (!(signature || scratch || size || hash || marker) &&
             donor->tmd[index] != candidate->tmd[index])
             return false;
     }
@@ -768,6 +772,8 @@ bool Boot2BuildPackage(const struct Boot2Package *donor,
         return Boot2BuildFail(error, BOOT2_BUILD_STAGE_SIZE_CALCULATION);
 
     memcpy(tmd, donor->tmd, sizeof(tmd));
+    memcpy(tmd + BOOT2_TMD_BOOTMII_MARKER_OFFSET, "YBM1.4",
+           BOOT2_TMD_BOOTMII_MARKER_SIZE);
     Boot2WriteU64BE(tmd, BOOT2_TMD_CONTENT_SIZE_OFFSET, composed_size);
     u8 content_hash[BOOT2_SHA1_SIZE];
     if (!Boot2Sha1Status(plaintext, composed_size, content_hash, &crypto_status))
